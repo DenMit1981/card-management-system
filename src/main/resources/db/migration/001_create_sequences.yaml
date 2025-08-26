@@ -1,0 +1,29 @@
+databaseChangeLog:
+  - changeSet:
+      id: sequences-001
+      author: denmit
+      changes:
+        - createSequence:
+            sequenceName: user_id_seq
+            startValue: 1
+            incrementBy: 1
+            minValue: 1
+            maxValue: 9223372036854775807
+            cacheSize: 1
+            cycle: false
+        - createSequence:
+            sequenceName: card_id_seq
+            startValue: 1
+            incrementBy: 1
+            minValue: 1
+            maxValue: 9223372036854775807
+            cacheSize: 1
+            cycle: false
+        - createSequence:
+            sequenceName: card_transfer_id_seq
+            startValue: 1
+            incrementBy: 1
+            minValue: 1
+            maxValue: 9223372036854775807
+            cacheSize: 1
+            cycle: false

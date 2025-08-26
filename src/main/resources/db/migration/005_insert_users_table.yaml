@@ -1,0 +1,53 @@
+databaseChangeLog:
+  - changeSet:
+      id: data-users-001
+      author: changelog
+      changes:
+        - insert:
+            tableName: users
+            columns:
+              - column: { name: id, valueNumeric: 1 }
+              - column: { name: name, value: Anna }
+              - column: { name: password, value: "$2b$12$1gppOw6Tq3xXnbM5Q9bGPuW9RM992WrXLytQ6VPGQSNhJOVDFs3Fe" }
+              - column: { name: email, value: anna@mail.com }
+              - column: { name: role, value: ROLE_ADMIN }
+        - insert:
+            tableName: users
+            columns:
+              - column: { name: id, valueNumeric: 2 }
+              - column: { name: name, value: Bob }
+              - column: { name: password, value: "$2b$12$2WNzh33QrpTvQA/mqkRIGeFn/t2Qit8edy/KekafDoSjnyUBplvEG" }
+              - column: { name: email, value: bob@mail.com }
+              - column: { name: role, value: ROLE_USER }
+        - insert:
+            tableName: users
+            columns:
+              - column: { name: id, valueNumeric: 3 }
+              - column: { name: name, value: Clara }
+              - column: { name: password, value: "$2b$12$ztsU5Ua.DXq2k4e.mbQvB.e/zZLN/9wpoufOAc9yFpU5qx0aEhg5W" }
+              - column: { name: email, value: clara@mail.com }
+              - column: { name: role, value: ROLE_USER }
+        - insert:
+            tableName: users
+            columns:
+              - column: { name: id, valueNumeric: 4 }
+              - column: { name: name, value: Denis }
+              - column: { name: password, value: "$2b$12$t1ePwPMEeMINO4tAYLSL/eVH1y7cCTk8HkJJm93TReeh7ehEaprCC" }
+              - column: { name: email, value: den@mail.com }
+              - column: { name: role, value: ROLE_USER }
+        - insert:
+            tableName: users
+            columns:
+              - column: { name: id, valueNumeric: 5 }
+              - column: { name: name, value: Wally }
+              - column: { name: password, value: "$2a$10$SienIUSu0QwXuFsxTDUEmejkQfgSZjzAq/h4qZC05Yzg0b5c9IRhW" }
+              - column: { name: email, value: wally@mail.com }
+              - column: { name: role, value: ROLE_USER }
+        - sql:
+            dbms: postgresql
+            endDelimiter: ";"
+            splitStatements: false
+            sql: >
+              SELECT setval('user_id_seq', (SELECT COALESCE(MAX(id),0) FROM users));
+              
+

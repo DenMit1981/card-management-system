@@ -1,0 +1,19 @@
+databaseChangeLog:
+  - changeSet:
+      id: 1
+      author: denmit
+  - include:
+      file: 001_create_sequences.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: 002_create_users_table.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: 003_create_cards_table.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: 004_create_card_transfers_table.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: 005_insert_users_table.yaml
+      relativeToChangelogFile: true

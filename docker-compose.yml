@@ -1,0 +1,39 @@
+version: "3.9"
+
+services:
+  app:
+    container_name: card-management-system
+    build: .
+    ports:
+      - "8081:8081"
+    depends_on:
+      - cardsystemdb
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://cardsystemdb:5432/cardsystemdb
+      - SPRING_DATASOURCE_USERNAME=test
+      - SPRING_DATASOURCE_PASSWORD=test
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=none
+      - SPRING_LIQUIBASE_ENABLED=true
+      - SPRING_LIQUIBASE_DROP-FIRST=true
+      - SPRING_LIQUIBASE_CHANGE-LOG=classpath:db/migration/master.yaml
+      - SPRING_LIQUIBASE_CONTEXTS=migrated
+      - SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT=org.hibernate.dialect.PostgreSQLDialect
+      - SPRING_JPA_PROPERTIES_HIBERNATE_DEFAULT_SCHEMA=public
+      - SPRINGDOC_API-DOCS_PATH=/card-management-system/v3/api-docs
+      - SPRINGDOC_SWAGGER-UI_PATH=/card-management-system/swagger-ui.html
+      - JWT_SECRET=c2Rmc2RmZHNmc2Rmc2RmZHNmc2Rmc2Rmsdffffffffsdfsdfsdf878787sd8f7s7df78sd87f78sdf87
+      - JWT_LIFETIME=600m
+      - SERVER_PORT=8081
+
+  cardsystemdb:
+    image: debezium/postgres:15-alpine
+    container_name: cardsystemdb
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_PASSWORD=test
+      - POSTGRES_USER=test
+      - POSTGRES_DB=cardsystemdb
+
+
+

@@ -1,0 +1,563 @@
+openapi: 3.0.1
+info:
+  title: Bank Card Management API
+  description: API for managing bank cards and users
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080
+    description: Local development server
+
+paths:
+  /api/v1/auth/signup:
+    post:
+      summary: Register a new user
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserRegisterRequestDto'
+      responses:
+        '201':
+          description: Successful registration
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserRegisterResponseDto'
+
+  /api/v1/auth/signin:
+    post:
+      summary: Authenticate user and generate JWT token
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserLoginRequestDto'
+      responses:
+        '200':
+          description: Successful authentication
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserLoginResponseDto'
+
+  /api/v1/cards/add:
+    post:
+      summary: Admin - Create a new card
+      tags:
+        - Card
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCardRequestDto'
+      responses:
+        '201':
+          description: Card successfully created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardResponseDto'
+
+  /api/v1/cards/{cardId}/block:
+    put:
+      summary: Admin - Block a card
+      tags:
+        - Card
+      parameters:
+        - name: cardId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Card successfully blocked
+
+  /api/v1/cards/{cardId}/activate:
+    put:
+      summary: Admin - Activate a card
+      tags:
+        - Card
+      parameters:
+        - name: cardId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Card successfully activated
+
+  /api/v1/cards/{cardId}:
+    delete:
+      summary: Admin - Delete a card
+      tags:
+        - Card
+      parameters:
+        - name: cardId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Card successfully deleted
+    get:
+      summary: Admin - Get card by ID
+      tags:
+        - Card
+      parameters:
+        - name: cardId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Card information
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardResponseDto'
+
+  /api/v1/cards/all:
+    get:
+      summary: Admin - Get all cards with filtering, pagination and sorting
+      tags:
+        - Card
+      parameters:
+        - name: searchField
+          in: query
+          schema:
+            type: string
+        - name: parameter
+          in: query
+          schema:
+            type: string
+        - name: sortField
+          in: query
+          schema:
+            type: string
+            default: id
+        - name: sortDirection
+          in: query
+          schema:
+            type: string
+            default: asc
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            default: 25
+        - name: pageNumber
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        '200':
+          description: List of cards
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CardResponseDto'
+
+  /api/v1/cards/my:
+    get:
+      summary: User - Get own cards with filtering, pagination and sorting
+      tags:
+        - Card
+      parameters:
+        - name: searchField
+          in: query
+          schema:
+            type: string
+        - name: parameter
+          in: query
+          schema:
+            type: string
+        - name: sortField
+          in: query
+          schema:
+            type: string
+            default: id
+        - name: sortDirection
+          in: query
+          schema:
+            type: string
+            default: asc
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            default: 25
+        - name: pageNumber
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        '200':
+          description: List of user's cards
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CardResponseDto'
+
+  /api/v1/cards/block-request:
+    post:
+      summary: User - Request to block a card
+      tags:
+        - Card
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CardBlockRequestDto'
+      responses:
+        '200':
+          description: Block request submitted successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardBlockResponseDto'
+
+  /api/v1/cards/transfer:
+    post:
+      summary: User - Transfer between own cards
+      tags:
+        - Card
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CardTransferRequestDto'
+      responses:
+        '200':
+          description: Transfer completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardTransferResponseDto'
+
+  /api/v1/cards/{cardId}/balance:
+    get:
+      summary: User - Get card balance
+      tags:
+        - Card
+      parameters:
+        - name: cardId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Card balance
+          content:
+            application/json:
+              schema:
+                type: number
+                format: decimal
+
+  /api/v1/cards/transfer/{transferId}:
+    get:
+      summary: User - Get transfer information by ID
+      tags:
+        - Card
+      parameters:
+        - name: transferId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Transfer information
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardTransferResponseDto'
+
+  /api/v1/users:
+    get:
+      summary: Admin - Get all users with filtering, pagination and sorting
+      tags:
+        - User
+      parameters:
+        - name: searchField
+          in: query
+          schema:
+            type: string
+            default: default
+        - name: parameter
+          in: query
+          schema:
+            type: string
+            default: ""
+        - name: sortField
+          in: query
+          schema:
+            type: string
+            default: id
+        - name: sortDirection
+          in: query
+          schema:
+            type: string
+            default: asc
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            default: 25
+        - name: pageNumber
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        '200':
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserResponseDto'
+
+  /api/v1/users/{userId}:
+    get:
+      summary: Admin - Get user by ID
+      tags:
+        - User
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: User information
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponseDto'
+
+    delete:
+      summary:
+        Admin - Delete user by ID
+      tags:
+        - User
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: User successfully deleted
+
+  /api/v1/users/{userId}/change-role:
+    put:
+      summary: Admin - сhange user's role
+      tags:
+        - User
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: newRole
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [ROLE_USER, ROLE_ADMIN]
+      responses:
+        '200':
+          description: Role successfully changed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponseDto'
+
+components:
+  schemas:
+    CardBlockRequestDto:
+      type: object
+      properties:
+        cardId:
+          type: integer
+          format: int64
+        reason:
+          type: string
+      required:
+        - cardId
+
+    CardTransferRequestDto:
+      type: object
+      properties:
+        fromCardId:
+          type: integer
+          format: int64
+        toCardId:
+          type: integer
+          format: int64
+        amount:
+          type: number
+          format: double
+          minimum: 0.01
+      required:
+        - fromCardId
+        - toCardId
+        - amount
+
+    CreateCardRequestDto:
+      type: object
+      properties:
+        number:
+          type: string
+        ownerId:
+          type: integer
+          format: int64
+        expirationDate:
+          type: string
+          pattern: '^(19|20)\d\d-(0[1-9]|1[0-2])$'
+        balance:
+          type: number
+          format: double
+          minimum: 0.00
+      required:
+        - number
+        - ownerId
+        - balance
+
+    UserLoginRequestDto:
+      type: object
+      properties:
+        login:
+          type: string
+          minLength: 6
+          format: email
+        password:
+          type: string
+          minLength: 4
+      required:
+        - login
+        - password
+
+    UserRegisterRequestDto:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 4
+        password:
+          type: string
+          minLength: 4
+        confirmPassword:
+          type: string
+          minLength: 4
+        email:
+          type: string
+          minLength: 6
+          format: email
+      required:
+        - name
+        - password
+        - confirmPassword
+        - email
+
+    CardBlockResponseDto:
+      type: object
+      properties:
+        cardId:
+          type: integer
+          format: int64
+        owner:
+          $ref: '#/components/schemas/UserResponseDto'
+        reason:
+          type: string
+
+    CardResponseDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        number:
+          type: string
+        owner:
+          $ref: '#/components/schemas/UserResponseDto'
+        expirationDate:
+          type: string
+          pattern: '^(19|20)\d\d-(0[1-9]|1[0-2])$'
+        status:
+          type: string
+          enum: [ACTIVE, BLOCKED, EXPIRED]
+        balance:
+          type: number
+          format: double
+        blockRequested:
+          type: boolean
+
+    CardTransferResponseDto:
+      type: object
+      properties:
+        fromCard:
+          $ref: '#/components/schemas/CardResponseDto'
+        toCard:
+          $ref: '#/components/schemas/CardResponseDto'
+        amount:
+          type: number
+          format: double
+        operationDate:
+          type: string
+          format: date-time
+
+    UserResponseDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum: [USER, ADMIN]
+
+    UserLoginResponseDto:
+      allOf:
+        - $ref: '#/components/schemas/UserResponseDto'
+        - type: object
+          properties:
+            token:
+              type: string
+
+    UserRegisterResponseDto:
+      allOf:
+        - $ref: '#/components/schemas/UserResponseDto'
+        - type: object
+          properties:
+            message:
+              type: string
